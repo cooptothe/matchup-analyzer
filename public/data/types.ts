@@ -1,16 +1,15 @@
 export type RowData = {
-    BATTER_ID: number;
-    BATTER: string;
-    PITCHER_ID: number;
-    PITCHER: string;
-    GAME_DATE: string;
-    LAUNCH_ANGLE: number;
-    EXIT_SPEED: number;
-    EXIT_DIRECTION: number;
-    HIT_DISTANCE: number;
-    HANG_TIME: number;
-    HIT_SPIN_RATE: number;
-    PLAY_OUTCOME: string;
-    VIDEO_LINK: string;
-  };
-  
+  BATTER_ID: number;
+  BATTER: string;
+  PITCHER_ID: number;
+  PITCHER: string;
+  GAME_DATE: string;
+  LAUNCH_ANGLE: number | null;
+  EXIT_SPEED: number | null;
+  EXIT_DIRECTION: number | null;
+  HIT_DISTANCE: number | null;
+  HANG_TIME: number | null;
+  HIT_SPIN_RATE: number | null;
+  PLAY_OUTCOME: string;
+  VIDEO_LINK: string;
+};

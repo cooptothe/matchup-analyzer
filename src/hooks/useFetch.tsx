@@ -1,41 +1,32 @@
+import { useCallback } from 'react';
 import Papa from 'papaparse';
-import { RowData } from '../../public/data/types';
-
-
+import type { RowData } from '../../public/data/types';
 
 type Callback = (data: RowData[]) => void;
 
 const useFetch = () => {
+  const fetchCsvData = useCallback(async (filePath: string, callback: Callback) => {
+    const response = await fetch(filePath);
+    if (!response.ok) throw new Error(`Data request failed (${response.status}).`);
 
-    // Accepts array of objects with string keys and string|number|null values
-    const sanitizeColumns = (data: Array<Record<string, unknown>>): Array<Record<string, unknown>> => {
-        return data.map((item: Record<string, unknown>) => {
-            const sanitizedItem: Record<string, unknown> = {};
-            Object.keys(item).forEach(key => {
-                const sanitizedKey = key.replace(/(\s|-)+/g, '_');
-                sanitizedItem[sanitizedKey] = item[key];
-            });
-            return sanitizedItem;
-        });
-    };
+    // Read the complete response. A single stream read can stop halfway through a large CSV.
+    const csvString = await response.text();
+    const { data, errors } = Papa.parse<Record<string, unknown>>(csvString, {
+      header: true,
+      dynamicTyping: true,
+      skipEmptyLines: true,
+    });
+    if (errors.length && data.length === 0) throw new Error('The matchup file could not be parsed.');
 
-    const fetchCsvData = async (filePath: string, callback: Callback) => {
-        const response = await fetch(filePath);
-        const reader = response.body!.getReader();
-        const result = await reader.read();
-        const decoder = new TextDecoder('utf-8');
-        const csvString = decoder.decode(result.value!);
-        const { data } = Papa.parse<Record<string, unknown>>(csvString, {
-            header: true,
-            dynamicTyping: true,
-            skipEmptyLines: true,
-        });
-        const sanitizedData = sanitizeColumns(data);
-        callback(sanitizedData as RowData[]);
-    };
+    const rows = data.map((item) => {
+      const sanitized: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(item)) sanitized[key.replace(/(\s|-)+/g, '_')] = value;
+      return sanitized as unknown as RowData;
+    });
+    callback(rows);
+  }, []);
 
-    return { fetchCsvData };
-
+  return { fetchCsvData };
 };
 
 export default useFetch;
